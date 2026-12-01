@@ -14,46 +14,65 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: React.FormEvent) {
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    const { error: loginError } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
+    if (loginError) {
       setError("البريد الإلكتروني أو كلمة المرور غير صحيحة");
       setLoading(false);
       return;
     }
 
-    const { data } = await supabase
+    const { data: userData } = await supabase.auth.getUser();
+
+    if (!userData.user) {
+      setError("تعذر التحقق من الحساب");
+      setLoading(false);
+      return;
+    }
+
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
       .select("role")
+      .eq("id", userData.user.id)
       .single();
 
-    if (data?.role === "admin") {
-      router.push("/admin");
-    } else {
+    if (profileError || profile?.role !== "admin") {
       await supabase.auth.signOut();
       setError("هذا الحساب ليس حساب مدير");
       setLoading(false);
+      return;
     }
+
+    router.replace("/admin");
+    router.refresh();
   }
 
   return (
-    <main className="container" style={{ maxWidth: 430, padding: "70px 0" }}>
+    <main
+      className="container"
+      style={{ maxWidth: 430, padding: "70px 0" }}
+    >
       <div className="card">
-        <h1 style={{ marginBottom: 10 }}>تسجيل دخول سُفرتي</h1>
+        <h1 style={{ marginBottom: 10 }}>
+          تسجيل دخول سُفرتي
+        </h1>
+
         <p style={{ color: "#9ba9bd", marginBottom: 25 }}>
           لوحة الإدارة المركزية
         </p>
 
         <form onSubmit={handleLogin}>
           <label>البريد الإلكتروني</label>
+
           <input
             type="email"
             required
@@ -63,6 +82,7 @@ export default function LoginPage() {
           />
 
           <label>كلمة المرور</label>
+
           <input
             type="password"
             required
@@ -72,10 +92,16 @@ export default function LoginPage() {
           />
 
           {error && (
-            <p style={{ color: "#ff6464", marginBottom: 15 }}>{error}</p>
+            <p style={{ color: "#ff6464", marginBottom: 15 }}>
+              {error}
+            </p>
           )}
 
-          <button className="primary-button" disabled={loading} type="submit">
+          <button
+            className="primary-button"
+            disabled={loading}
+            type="submit"
+          >
             {loading ? "جارٍ تسجيل الدخول..." : "تسجيل الدخول"}
           </button>
         </form>
