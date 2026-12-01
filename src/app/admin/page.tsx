@@ -2,64 +2,36 @@
 import LogoutButton from "./logout-button";
 
 const sections = [
-  {
-    title: "إدارة المطاعم",
-    description: "إضافة المطاعم وتعديل بياناتها وإدارتها",
-    icon: "🍽️",
-  },
-  {
-    title: "إدارة الوجبات",
-    description: "إضافة المنتجات والأسعار والصور",
-    icon: "🍔",
-  },
-  {
-    title: "إدارة الطلبات",
-    description: "متابعة طلبات الزبائن وحالاتها",
-    icon: "📦",
-  },
-  {
-    title: "إدارة الحجوزات",
-    description: "متابعة حجوزات المطاعم",
-    icon: "📅",
-  },
-  {
-    title: "إدارة الزبائن",
-    description: "عرض حسابات الزبائن",
-    icon: "👥",
-  },
-  {
-    title: "التقارير والإحصائيات",
-    description: "متابعة أداء المنصة",
-    icon: "📊",
-  },
+  { icon: "🍽️", title: "إدارة المطاعم", desc: "إضافة وتعديل المطاعم" },
+  { icon: "🍔", title: "إدارة الوجبات", desc: "إدارة الأطعمة والأسعار" },
+  { icon: "📦", title: "الطلبات", desc: "متابعة طلبات الزبائن" },
+  { icon: "📅", title: "الحجوزات", desc: "إدارة حجوزات المطاعم" },
+  { icon: "👥", title: "الزبائن", desc: "عرض بيانات الزبائن" },
+  { icon: "📊", title: "التقارير", desc: "إحصائيات المنصة" },
 ];
 
 export default function AdminPage() {
   return (
-    <main className="container">
+    <main className="container" style={{ padding: "40px 0" }}>
       <header className="header">
         <div>
           <h1>لوحة إدارة سُفرتي</h1>
-          <p>مرحباً بك في لوحة الإدارة المركزية</p>
+          <p style={{ color: "#9ba9bd" }}>
+            إدارة المطاعم والطلبات والحجوزات
+          </p>
         </div>
-
         <LogoutButton />
       </header>
 
-      <section className="grid">
+      <div className="grid">
         {sections.map((section) => (
           <div className="card" key={section.title}>
-            <h2>
-              {section.icon} {section.title}
-            </h2>
-            <p>{section.description}</p>
+            <div style={{ fontSize: 32 }}>{section.icon}</div>
+            <h3>{section.title}</h3>
+            <p>{section.desc}</p>
           </div>
         ))}
-      </section>
-
-      <footer style={{ marginTop: 40, color: "#9ba9bd" }}>
-        © 2026 سُفرتي - منصة المطاعم والطلبات
-      </footer>
+      </div>
     </main>
   );
 }
